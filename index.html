@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern API Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><g fill="none" fill-rule="evenodd"><g fill="rgba(255,255,255,0.1)" fill-opacity="0.1"><path d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/></g></g></svg>');
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: white;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .weather-section {
+            grid-column: 1 / -1;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 35px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: #1e293b;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        /* Weather Card Styles */
+        .weather-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .weather-card::before {
+            background: linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+        }
+
+        .weather-card .card-header {
+            border-bottom-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .weather-card .card-title {
+            color: white;
+        }
+
+        .weather-input-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .weather-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .weather-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .weather-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .weather-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .weather-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .weather-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .weather-main {
+            text-align: center;
+        }
+
+        .temperature {
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 15px 0;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .weather-location {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .weather-description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .weather-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .weather-stat {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .weather-stat-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .weather-stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* Quote Card Styles */
+        .quote-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2d3748;
+            position: relative;
+        }
+
+        .quote-card::after {
+            content: '"';
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 8rem;
+            opacity: 0.1;
+            font-family: serif;
+            color: #2d3748;
+        }
+
+        .quote-text {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            font-style: italic;
+            margin: 20px 0;
+            min-height: 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quote-author {
+            font-weight: 600;
+            text-align: right;
+            font-size: 1rem;
+            color: #4a5568;
+        }
+
+        /* Joke Card Styles */
+        .joke-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #2d3748;
+        }
+
+        .joke-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin: 20px 0;
+            min-height: 80px;
+        }
+
+        .joke-setup {
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .joke-punchline {
+            color: #4a5568;
+            font-style: italic;
+        }
+
+        /* Button Styles */
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Loading and Error States */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .error {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #dc2626;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .weather-section {
+                grid-column: 1;
+            }
+
+            .weather-display {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .weather-stats {
+                grid-template-columns: 1fr 1fr;
+                margin-top: 20px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .weather-input-section {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .temperature {
+                font-size: 3rem;
+            }
+
+            .weather-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Accessibility */
+        .btn:focus,
+        .weather-input:focus,
+        .weather-btn:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        /* Animation for cards */
+        .card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Dashboard</h1>
+          
+        </div>
+
+        <div class="dashboard">
+            <!-- Weather Section -->
+            <div class="weather-section">
+                <div class="card weather-card">
+                    <div class="card-header">
+                        <div class="card-icon">🌤️</div>
+                        <h2 class="card-title">Weather Forecast</h2>
+                    </div>
+                    
+                    <div class="weather-input-section">
+                        <input type="text" id="cityInput" class="weather-input" placeholder="Enter city name" value="London">
+                        <button class="weather-btn" id="weatherBtn">Get Weather</button>
+                    </div>
+                    
+                    <div id="weatherContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">Loading weather data...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quote Card -->
+            <div class="card quote-card">
+                <div class="card-header">
+                    <div class="card-icon">💭</div>
+                    <h2 class="card-title">Daily Inspiration</h2>
+                </div>
+                
+                <div id="quoteContent">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <div class="loading-text">Loading quote...</div>
+                    </div>
+                </div>
+                
+                <button class="btn" id="quoteBtn">Get New Quote</button>
+            </div>
+
+            <!-- Joke Card -->
+            <div class="card joke-card">
+                <div class="card-header">
+                    <div class="card-icon">😄</div>
+                    <h2 class="card-title">Daily Humor</h2>
+                </div>
+                
+                <div id="jokeContent">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <div class="loading-text">Loading joke...</div>
+                    </div>
+                </div>
+                
+                <button class="btn" id="jokeBtn">Get New Joke</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_ENDPOINTS = {
+            quotes: 'https://api.quotable.io/random',
+            jokes: 'https://official-joke-api.appspot.com/random_joke'
+        };
+
+        // Weather API function
+        async function fetchWeather() {
+            const city = document.getElementById('cityInput').value.trim();
+            const weatherContent = document.getElementById('weatherContent');
+            
+            if (!city) {
+                weatherContent.innerHTML = '<div class="error">Please enter a city name</div>';
+                return;
+            }
+            
+            weatherContent.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Loading weather data...</div>
+                </div>
+            `;
+            
+            try {
+                // Simulate API call with realistic delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Simulated weather data
+                const weatherData = {
+                    name: city.charAt(0).toUpperCase() + city.slice(1),
+                    main: {
+                        temp: Math.floor(Math.random() * 30 + 5),
+                        feels_like: Math.floor(Math.random() * 30 + 5),
+                        humidity: Math.floor(Math.random() * 40 + 40),
+                        pressure: Math.floor(Math.random() * 100 + 1000)
+                    },
+                    weather: [
+                        { 
+                            main: ['Sunny', 'Cloudy', 'Rainy', 'Clear', 'Snow'][Math.floor(Math.random() * 5)],
+                            description: 'pleasant weather'
+                        }
+                    ],
+                    wind: {
+                        speed: (Math.random() * 10 + 2).toFixed(1)
+                    }
+                };
+                
+                displayWeather(weatherData);
+            } catch (error) {
+                console.error('Weather fetch error:', error);
+                weatherContent.innerHTML = '<div class="error">Failed to fetch weather data. Please try again.</div>';
+            }
+        }
+
+        function displayWeather(data) {
+            const weatherContent = document.getElementById('weatherContent');
+            weatherContent.innerHTML = `
+                <div class="weather-display">
+                    <div class="weather-main">
+                        <div class="weather-location">${data.name}</div>
+                        <div class="temperature">${data.main.temp}°C</div>
+                        <div class="weather-description">${data.weather[0].main}</div>
+                    </div>
+                    <div class="weather-stats">
+                        <div class="weather-stat">
+                            <div class="weather-stat-label">Feels like</div>
+                            <div class="weather-stat-value">${data.main.feels_like}°C</div>
+                        </div>
+                        <div class="weather-stat">
+                            <div class="weather-stat-label">Humidity</div>
+                            <div class="weather-stat-value">${data.main.humidity}%</div>
+                        </div>
+                        <div class="weather-stat">
+                            <div class="weather-stat-label">Pressure</div>
+                            <div class="weather-stat-value">${data.main.pressure} hPa</div>
+                        </div>
+                        <div class="weather-stat">
+                            <div class="weather-stat-label">Wind Speed</div>
+                            <div class="weather-stat-value">${data.wind.speed} m/s</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Quote API function
+        async function fetchQuote() {
+            const quoteContent = document.getElementById('quoteContent');
+            quoteContent.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Loading quote...</div>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch(API_ENDPOINTS.quotes);
+                
+                if (!response.ok) {
+                    throw new Error('Quote API unavailable');
+                }
+                
+                const data = await response.json();
+                displayQuote(data);
+                
+            } catch (error) {
+                console.error('Quote fetch error:', error);
+                
+                // Fallback quotes
+                const fallbackQuotes = [
+                    { content: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+                    { content: "Innovation distinguishes between a leader and a follower.", author: "Steve Jobs" },
+                    { content: "Life is what happens to you while you're busy making other plans.", author: "John Lennon" },
+                    { content: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+                    { content: "It is during our darkest moments that we must focus to see the light.", author: "Aristotle" },
+                    { content: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+                    { content: "The way to get started is to quit talking and begin doing.", author: "Walt Disney" }
+                ];
+                
+                const randomQuote = fallbackQuotes[Math.floor(Math.random() * fallbackQuotes.length)];
+                displayQuote(randomQuote);
+            }
+        }
+
+        function displayQuote(data) {
+            const quoteContent = document.getElementById('quoteContent');
+            quoteContent.innerHTML = `
+                <div class="quote-text">"${data.content}"</div>
+                <div class="quote-author">— ${data.author}</div>
+            `;
+        }
+
+        // Jokes API function
+        async function fetchJoke() {
+            const jokeContent = document.getElementById('jokeContent');
+            jokeContent.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Loading joke...</div>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch(API_ENDPOINTS.jokes);
+                
+                if (!response.ok) {
+                    throw new Error('Jokes API unavailable');
+                }
+                
+                const data = await response.json();
+                displayJoke(data);
+                
+            } catch (error) {
+                console.error('Joke fetch error:', error);
+                
+                // Fallback jokes
+                const fallbackJokes = [
+                    { setup: "Why don't scientists trust atoms?", punchline: "Because they make up everything!" },
+                    { setup: "Why did the scarecrow win an award?", punchline: "He was outstanding in his field!" },
+                    { setup: "Why don't eggs tell jokes?", punchline: "They'd crack each other up!" },
+                    { setup: "What do you call a fake noodle?", punchline: "An impasta!" },
+                    { setup: "Why did the math book look so sad?", punchline: "Because it had too many problems!" },
+                    { setup: "What do you call a sleeping bull?", punchline: "A bulldozer!" },
+                    { setup: "Why don't programmers like nature?", punchline: "It has too many bugs!" }
+                ];
+                
+                const randomJoke = fallbackJokes[Math.floor(Math.random() * fallbackJokes.length)];
+                displayJoke(randomJoke);
+            }
+        }
+
+        function displayJoke(data) {
+            const jokeContent = document.getElementById('jokeContent');
+            jokeContent.innerHTML = `
+                <div class="joke-content">
+                    <div class="joke-setup">${data.setup}</div>
+                    <div class="joke-punchline">${data.punchline}</div>
+                </div>
+            `;
+        }
+
+        // Event Listeners
+        document.getElementById('weatherBtn').addEventListener('click', fetchWeather);
+        document.getElementById('quoteBtn').addEventListener('click', fetchQuote);
+        document.getElementById('jokeBtn').addEventListener('click', fetchJoke);
+
+        // Allow Enter key to trigger weather search
+        document.getElementById('cityInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                fetchWeather();
+            }
+        });
+
+        // Initialize data when page loads
+        window.addEventListener('load', function() {
+            // Stagger the loading for better UX
+            setTimeout(fetchWeather, 100);
+            setTimeout(fetchQuote, 300);
+            setTimeout(fetchJoke, 500);
+        });
+
+        // Auto-refresh data every 5 minutes
+        setInterval(() => {
+            fetchQuote();
+            fetchJoke();
+        }, 300000); // 5 minutes
+    </script>
+</body>
+</html>
